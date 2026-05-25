@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¡Jeopardy! Español A2–B1 | Your Mexican Friend</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cyan:#25d9ff;--cyan2:#00bfff;--magenta:#ff2bbf;--magenta2:#ff4fd8;
+  --bg1:#070019;--bg2:#160033;--text:#f0f0ff;--muted:#a8abce;--muted2:#5a5d8a;
+  --good:#22c55e;--bad:#ef4444;--warn:#f59e0b;
+  --gold:#f5c518;--gold2:#e0ad00;
+  --font:'DM Sans',system-ui,sans-serif;--display:'Syne',system-ui,sans-serif;
+  --shadow:0 20px 40px rgba(0,0,0,.5),0 0 30px rgba(255,43,191,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:radial-gradient(ellipse at 10% 10%,rgba(255,43,191,.12),transparent 26%),radial-gradient(ellipse at 90% 15%,rgba(37,217,255,.08),transparent 26%),linear-gradient(155deg,var(--bg1),var(--bg2));color:var(--text);min-height:100vh}
+.app{width:min(1100px,97%);margin:12px auto 40px;display:flex;flex-direction:column;gap:12px}
+.hero{border-radius:22px;padding:20px 26px;background:linear-gradient(130deg,#0a0022,#1c0050 55%,#0c002e);border:1px solid rgba(255,255,255,.09);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
+.hero-in{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.hero-left{display:flex;align-items:center;gap:14px}
+.logo-box{width:60px;height:60px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#0c0030,#280060);border:2px solid rgba(37,217,255,.28);box-shadow:0 0 18px rgba(255,43,191,.22);font-family:var(--display);font-size:.9rem;font-weight:900;color:var(--magenta);text-shadow:1px 1px 0 var(--cyan)}
+.hero-text h1{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.5rem);font-weight:900;line-height:.95;background:linear-gradient(90deg,var(--gold) 0%,#fff 40%,var(--cyan) 75%,var(--magenta) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-text p{color:var(--muted);font-size:.84rem;margin-top:4px}
+.scoreboard{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.score-box{background:rgba(255,255,255,.05);border:1px solid rgba(37,217,255,.15);border-radius:14px;padding:9px 16px;text-align:center;min-width:82px}
+.score-box .sl{font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted2)}
+.score-box .sv{font-family:var(--display);font-size:1.7rem;font-weight:900;color:var(--gold);line-height:1;margin-top:2px}
+.score-box .sv.neg{color:var(--bad)}
+.btn-reset{border:0;border-radius:11px;padding:9px 16px;font-weight:800;font-family:var(--font);font-size:.79rem;cursor:pointer;background:rgba(255,255,255,.07);color:var(--muted);border:1px solid rgba(255,255,255,.1);transition:.15s}
+.btn-reset:hover{background:rgba(255,255,255,.13);color:var(--text)}
+.board-wrap{background:linear-gradient(180deg,rgba(10,2,32,.98),rgba(16,5,44,.98));border:1px solid rgba(37,217,255,.12);border-radius:22px;padding:18px;box-shadow:var(--shadow);overflow-x:auto}
+.cat-cell{background:linear-gradient(145deg,#0e0038,#1a0055);border:1px solid rgba(37,217,255,.2);border-radius:12px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px}
+.cat-icon{font-size:1.5rem;line-height:1}
+.cat-name{font-family:var(--display);font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;line-height:1.2}
+.clue-cell{background:linear-gradient(145deg,#08002a,#130040);border:1.5px solid rgba(37,217,255,.13);border-radius:12px;min-height:68px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,transform .15s,background .15s;position:relative;overflow:hidden}
+.clue-cell::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(37,217,255,.03),transparent 55%);pointer-events:none}
+.clue-cell:hover:not(.used){border-color:var(--gold);background:linear-gradient(145deg,#120040,#1e0060);transform:translateY(-3px);box-shadow:0 8px 22px rgba(245,197,24,.14)}
+.clue-cell.used{opacity:.25;cursor:default;transform:none}
+.clue-cell.used:hover{border-color:rgba(37,217,255,.13);background:linear-gradient(145deg,#08002a,#130040);box-shadow:none}
+.cell-val{font-family:var(--display);font-size:1.35rem;font-weight:900;color:var(--gold);text-shadow:0 0 14px rgba(245,197,24,.35)}
+.clue-cell.used .cell-val{color:var(--muted2);text-shadow:none}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,10,.82);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;pointer-events:none;transition:opacity .22s}
+.modal-bg.show{opacity:1;pointer-events:all}
+.modal{background:linear-gradient(145deg,#0b002e,#190050);border:1.5px solid rgba(37,217,255,.24);border-radius:24px;padding:30px 28px;max-width:560px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 40px rgba(37,217,255,.07);position:relative;transform:scale(.9) translateY(12px);transition:transform .22s}
+.modal-bg.show .modal{transform:scale(1) translateY(0)}
+.modal-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:.14s}
+.modal-close:hover{background:rgba(255,255,255,.16);color:var(--text)}
+.modal-cat-tag{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;opacity:.75;margin-bottom:5px}
+.dd-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(245,197,24,.13);border:1px solid rgba(245,197,24,.35);border-radius:999px;padding:3px 10px;font-size:.69rem;font-weight:800;color:var(--gold);margin-bottom:8px}
+.modal-pts{font-family:var(--display);font-size:2.4rem;font-weight:900;color:var(--gold);line-height:1;margin-bottom:12px;text-shadow:0 0 22px rgba(245,197,24,.3)}
+.modal-q{font-size:1.06rem;line-height:1.72;color:var(--text);margin-bottom:20px;min-height:52px}
+.modal-q strong{color:var(--cyan)}
+.modal-q em{color:var(--magenta2);font-style:normal;font-weight:700}
+.ans-input{width:100%;background:rgba(255,255,255,.06);border:1.5px solid rgba(37,217,255,.22);border-radius:11px;padding:11px 15px;font-family:var(--font);font-size:1rem;color:var(--text);outline:none;transition:.15s;margin-bottom:8px}
+.ans-input:focus{border-color:var(--cyan);background:rgba(37,217,255,.08);box-shadow:0 0 0 4px rgba(37,217,255,.1)}
+.ans-input::placeholder{color:var(--muted2)}
+.ans-input:disabled{opacity:.45;cursor:not-allowed}
+.hint-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.hint-btn{border:0;border-radius:999px;padding:5px 14px;font-weight:800;font-family:var(--font);font-size:.75rem;cursor:pointer;background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.1);transition:.14s}
+.hint-btn:hover{background:rgba(255,255,255,.12)}
+.hint-txt{font-size:.78rem;color:var(--muted2);font-style:italic;line-height:1.4}
+.reveal-box{padding:11px 15px;border-radius:11px;font-size:.93rem;font-weight:600;display:none;margin-bottom:14px;line-height:1.55}
+.reveal-box.show{display:block}
+.reveal-box.ok{background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.28);color:#86efac}
+.reveal-box.bad{background:rgba(239,68,68,.11);border:1px solid rgba(239,68,68,.24);color:#fca5a5}
+.reveal-box.neutral{background:rgba(37,217,255,.08);border:1px solid rgba(37,217,255,.2);color:var(--cyan)}
+.judge-row{display:flex;gap:8px}
+.j-btn{flex:1;border:0;border-radius:12px;padding:12px 10px;font-weight:800;font-family:var(--font);font-size:.84rem;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.3;text-align:center}
+.j-btn.ok{background:linear-gradient(135deg,#16a34a,#15803d);color:white;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.j-btn.bad{background:linear-gradient(135deg,#dc2626,#b91c1c);color:white;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.j-btn.show-ans{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid rgba(255,255,255,.1);flex:none;padding:12px 16px}
+.j-btn:hover:not(:disabled){transform:translateY(-2px)}
+.j-btn:active{transform:translateY(0);box-shadow:none}
+.j-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.wager-wrap{margin-bottom:16px;padding:16px;background:rgba(245,197,24,.06);border:1px solid rgba(245,197,24,.25);border-radius:14px}
+.wager-lbl{font-size:.82rem;color:var(--muted);margin-bottom:8px}
+.wager-lbl strong{color:var(--gold)}
+.wager-input{width:100%;background:rgba(245,197,24,.08);border:1.5px solid rgba(245,197,24,.35);border-radius:10px;padding:10px 14px;font-family:var(--display);font-size:1.2rem;font-weight:900;color:var(--gold);outline:none;transition:.15s}
+.wager-input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,197,24,.1)}
+.wager-go{border:0;border-radius:10px;padding:10px 22px;font-weight:800;font-family:var(--font);font-size:.88rem;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07001a;transition:.15s;margin-top:8px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.wager-go:hover{transform:translateY(-2px)}
+.final{display:none;text-align:center;padding:44px 20px;background:linear-gradient(180deg,rgba(10,2,32,.98),rgba(16,5,44,.98));border:1px solid rgba(37,217,255,.12);border-radius:22px;box-shadow:var(--shadow)}
+.final.show{display:block}
+.final-emo{font-size:4rem;margin-bottom:10px}
+.final-title{font-family:var(--display);font-size:2rem;font-weight:900;background:linear-gradient(90deg,var(--gold),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+.final-score{font-family:var(--display);font-size:4rem;font-weight:900;color:var(--gold);margin:10px 0;text-shadow:0 0 28px rgba(245,197,24,.28)}
+.final-msg{color:var(--muted);font-size:.94rem;line-height:1.7;max-width:460px;margin:0 auto 22px}
+.final-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+.fst{background:rgba(255,255,255,.05);border:1px solid rgba(37,217,255,.12);border-radius:13px;padding:10px 16px;text-align:center}
+.fst .fl{font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted2)}
+.fst .fv{font-family:var(--display);font-size:1.5rem;font-weight:900;color:var(--gold)}
+.fst .fv.g{color:var(--good)}.fst .fv.b{color:var(--bad)}
+.btn-again{border:0;border-radius:13px;padding:13px 30px;font-weight:900;font-family:var(--display);font-size:1rem;cursor:pointer;background:linear-gradient(135deg,var(--magenta),var(--magenta2));color:white;box-shadow:0 4px 0 rgba(0,0,0,.2);transition:.15s}
+.btn-again:hover{transform:translateY(-2px)}
+.creator{text-align:center;color:#4a4d78;font-size:.76rem;font-weight:700;margin-top:2px}
+.creator span{color:var(--magenta2)}
+@media(max-width:620px){.modal{padding:20px 14px}.modal-pts{font-size:1.8rem}.modal-q{font-size:.95rem}.j-btn{font-size:.76rem;padding:11px 7px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-left">
+      <div class="logo-box">YMF</div>
+      <div class="hero-text">
+        <h1>¡JEOPARDY!</h1>
+        <p>Vocabulario esencial A2–B1 · 6 categorías · 30 preguntas · todo en español · Daily Doubles 🎰</p>
+      </div>
+    </div>
+    <div class="scoreboard">
+      <div class="score-box"><div class="sl">Puntos</div><div class="sv" id="scoreEl">$0</div></div>
+      <div class="score-box"><div class="sl">Correctas</div><div class="sv" id="okEl" style="color:var(--good)">0</div></div>
+      <div class="score-box"><div class="sl">Errores</div><div class="sv" id="errEl" style="color:var(--bad)">0</div></div>
+      <button class="btn-reset" onclick="resetGame()">↺ Reiniciar</button>
+    </div>
+  </div>
+</header>
+<div class="board-wrap" id="boardWrap"><div id="board"></div></div>
+<div class="final" id="final">
+  <div class="final-emo" id="finalEmo"></div>
+  <div class="final-title">¡Juego terminado!</div>
+  <div class="final-score" id="finalScore"></div>
+  <div class="final-msg" id="finalMsg"></div>
+  <div class="final-stats" id="finalStats"></div>
+  <button class="btn-again" onclick="resetGame()">↺ Jugar de nuevo</button>
+</div>
+<div class="modal-bg" id="modalBg" onclick="bgClick(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="mc"></div>
+  </div>
+</div>
+<p class="creator">By <span>Carlos &amp; Denisse</span> · Your Mexican Friend</p>
+</div>
+
+<script>
+/*
+  FORMATO:
+  q   = pista visible (en español, descripción clara)
+  a   = array de respuestas aceptadas (primera = canónica)
+  h   = pista extra si la pide
+  dd  = Daily Double
+*/
+const CATS = [
+
+  /* ══════════════════════════════════════════════
+     1. VERBOS EN ACCIÓN
+     Conjugaciones en contexto, tiempos variados
+  ══════════════════════════════════════════════ */
+  {
+    name:'Verbos en Acción', icon:'⚡', color:'#f472b6',
+    clues:[
+      { pts:100,
+        q:'Completa con la forma correcta de <em>tener</em>: "Ella ___ mucho trabajo esta semana."',
+        a:['tiene'],
+        h:'Presente de indicativo, tercera persona singular.' },
+      { pts:200,
+        q:'¿Cuál es la diferencia entre <em>"fui"</em> y <em>"iba"</em>? Explica con tus palabras cuándo se usa cada uno.',
+        a:['fui = pretérito indefinido, acción terminada; iba = pretérito imperfecto, acción habitual o en progreso en el pasado','fui es indefinido y iba es imperfecto','fui acción completada iba acción continua en el pasado'],
+        h:'"Fui al mercado ayer" vs "Iba al mercado todos los viernes".' },
+      { pts:300,
+        q:'Conjuga <em>poder</em> en pretérito indefinido para <em>nosotros</em>.',
+        a:['pudimos'],
+        h:'La raíz cambia: pod- → pud-.' },
+      { pts:400,
+        q:'Transforma al negativo: <em>"Siempre llego tarde."</em> → <em>"___ llego tarde."</em> ¿Qué cambios hace la negación en esta oración?',
+        a:['nunca','nunca llego tarde','jamás llego tarde'],
+        h:'Usa el antónimo de "siempre" para negar con énfasis.' },
+      { pts:500,
+        q:'Completa con <em>ser</em> o <em>estar</em> según corresponda: <em>"La sopa ___ caliente porque el cocinero la ___ preparando ahora mismo."</em>',
+        a:['está, está','está está'],
+        h:'Las dos son estados temporales en este momento.',
+        dd:true },
+    ]
+  },
+
+  /* ══════════════════════════════════════════════
+     2. EL MUNDO DEL TRABAJO
+  ══════════════════════════════════════════════ */
+  {
+    name:'El Trabajo 💼', icon:'💼', color:'#34d399',
+    clues:[
+      { pts:100,
+        q:'Esta palabra describe el dinero que recibes cada mes por tu trabajo.',
+        a:['sueldo','salario'],
+        h:'En inglés: "salary".' },
+      { pts:200,
+        q:'¿Cómo se llama la persona responsable de dirigir a un equipo de empleados en una empresa?',
+        a:['jefe','jefa','gerente','director','directora','supervisor','supervisora'],
+        h:'Es quien da las órdenes y toma decisiones.' },
+      { pts:300,
+        q:'Completa esta frase de una entrevista de trabajo: <em>"Tengo cinco años de ___ en marketing digital."</em>',
+        a:['experiencia'],
+        h:'Es lo que acumulas con los años trabajando en algo.' },
+      { pts:400,
+        q:'Describe con una oración completa qué significa <em>"estar desempleado"</em>.',
+        a:['no tener trabajo','estar sin trabajo','no tener empleo','buscar trabajo porque no tienes uno'],
+        h:'"Desempleo" = falta de empleo.' },
+      { pts:500,
+        q:'¿Cuál es la diferencia entre <em>"renunciar"</em> y <em>"despedir"</em>? ¿Quién hace cada acción?',
+        a:['renunciar lo hace el empleado que decide irse; despedir lo hace el jefe o la empresa','renunciar es cuando el trabajador deja el trabajo voluntariamente; despedir es cuando la empresa te hace salir'],
+        h:'Uno lo decides tú, el otro te lo hacen a ti.' },
+    ]
+  },
+
+  /* ══════════════════════════════════════════════
+     3. MÉXICO A FONDO
+     Cultura, geografía y frases mexicanas
+  ══════════════════════════════════════════════ */
+  {
+    name:'México a Fondo 🇲🇽', icon:'🇲🇽', color:'#f59e0b',
+    clues:[
+      { pts:100,
+        q:'En México, cuando alguien dice <em>"ahorita"</em>, ¿qué significa exactamente?',
+        a:['en un momento, pero sin tiempo definido; puede ser pronto o más tarde','en un rato pero no se sabe cuándo exactamente','pronto pero vago'],
+        h:'Es famoso porque NO significa "ahora mismo".' },
+      { pts:200,
+        q:'¿Cómo se llama la bebida mexicana hecha de agua de arroz, canela y azúcar?',
+        a:['horchata','agua de horchata'],
+        h:'Es una de las aguas frescas más populares en las taquerías.' },
+      { pts:300,
+        q:'Esta palabra mexicana informal se usa para decir que algo está muy bien o es excelente. También se usa para dar permiso o aprobación.',
+        a:['órale','órale que sí'],
+        h:'Puede significar "sí", "andale", "¡qué bien!" según el contexto.' },
+      { pts:400,
+        q:'¿Qué es el <em>"Día de Muertos"</em> y cuándo se celebra? Describe en una oración.',
+        a:['es una celebración mexicana el 1 y 2 de noviembre donde se recuerda a los seres queridos que murieron','festividad el 1 y 2 de noviembre para honrar a los difuntos','celebración mexicana 1 y 2 noviembre para recordar a los muertos'],
+        h:'Se celebra los primeros dos días de noviembre.' },
+      { pts:500,
+        q:'Explica la diferencia entre un <em>"taco de canasta"</em> y un <em>"taco al pastor"</em>.',
+        a:['taco de canasta es un taco simple bañado en aceite que se vende en canastas en la calle; taco al pastor es con carne de cerdo marinada cortada de un trompo con piña','canasta son tacos económicos vendidos en bicicleta; al pastor es carne de trompo con piña','canasta = taco barato en aceite; al pastor = carne de trompo con achiote y piña'],
+        h:'Uno se vende en bicicleta, el otro tiene carne en un trompo giratorio.',
+        dd:true },
+    ]
+  },
+
+  /* ══════════════════════════════════════════════
+     4. CONECTORES Y EXPRESIONES
+     Vocabulario para hablar con fluidez
+  ══════════════════════════════════════════════ */
+  {
+    name:'Habla con Fluidez 🗣️', icon:'🗣️', color:'#a78bfa',
+    clues:[
+      { pts:100,
+        q:'¿Qué expresión usas para pedir que alguien repita algo porque no entendiste? Di la frase completa.',
+        a:['¿puedes repetir?','¿puede repetir?','¿cómo?','no entendí, ¿puedes repetir?','perdón, ¿qué dijiste?'],
+        h:'Empieza con "¿Puedes...?" o "Perdón..."' },
+      { pts:200,
+        q:'Usa el conector correcto: <em>"Quería ir al concierto ___ no tenía dinero."</em> ¿Qué conector de contraste usarías?',
+        a:['pero','sin embargo','aunque'],
+        h:'Este conector introduce una idea contraria o inesperada.' },
+      { pts:300,
+        q:'¿Cuál es la diferencia entre decir <em>"me gusta"</em> y <em>"me encanta"</em>?',
+        a:['me encanta expresa más intensidad o emoción que me gusta','me gusta es gusto moderado; me encanta es gusto muy fuerte','encanta es más intenso que gusta'],
+        h:'Una expresa preferencia normal, la otra mucho más entusiasmo.' },
+      { pts:400,
+        q:'Transforma esta oración al pasado usando el imperfecto: <em>"Cuando era niño, ___ (jugar) en el parque todos los días."</em>',
+        a:['jugaba'],
+        h:'Imperfecto de "jugar" para yo/él/ella: la terminación es -aba.' },
+      { pts:500,
+        q:'Explica cuándo usarías <em>"llevar + gerundio"</em> en lugar del presente simple. Da un ejemplo.',
+        a:['para expresar cuánto tiempo lleva una acción que empezó en el pasado y continúa ahora; ej: llevo dos horas estudiando','se usa para indicar duración de una acción continua; ej: llevo tres años viviendo aquí'],
+        h:'"Llevo dos años estudiando español" = empecé hace dos años y sigo.',
+        dd:true },
+    ]
+  },
+
+  /* ══════════════════════════════════════════════
+     5. SITUACIONES COTIDIANAS
+     Vocabulario en contexto real
+  ══════════════════════════════════════════════ */
+  {
+    name:'Situaciones Reales 🎭', icon:'🎭', color:'#25d9ff',
+    clues:[
+      { pts:100,
+        q:'Estás en un restaurante y quieres pagar. ¿Qué le dices al mesero?',
+        a:['la cuenta, por favor','me trae la cuenta por favor','¿me puede traer la cuenta?','la cuenta por favor'],
+        h:'Una frase corta y educada que todos deben saber.' },
+      { pts:200,
+        q:'Tu amigo llega una hora tarde a una cita. Escribe lo que le dirías para expresar que estás un poco molesto pero sin pelear.',
+        a:['¿por qué llegaste tan tarde?','te estuve esperando una hora','ya llevaba mucho tiempo esperándote','llegaste tardísimo'],
+        h:'Puedes usar el pretérito o el imperfecto para describir la espera.' },
+      { pts:300,
+        q:'¿Cómo preguntas de manera formal si alguien habla español? Usa el pronombre de cortesía.',
+        a:['¿usted habla español?','¿habla usted español?'],
+        h:'El pronombre de cortesía en español es "usted", no "tú".' },
+      { pts:400,
+        q:'Describe la diferencia entre <em>"estoy enfermo"</em> y <em>"me enfermé"</em>. ¿Cuándo usarías cada uno?',
+        a:['estoy enfermo describe el estado actual; me enfermé describe el momento en que ocurrió la enfermedad','estoy enfermo es estado presente; me enfermé es cuándo empezó','presente de estado vs pretérito de acción puntual'],
+        h:'Uno es un estado continuo, el otro es el momento exacto.' },
+      { pts:500,
+        q:'Crea una disculpa completa y natural en español para llegar tarde a una reunión de trabajo.',
+        a:['disculpe la tardanza, tuve un problema con el tráfico','perdón por llegar tarde, se me hizo tarde por el tráfico','lamento el retraso, tuve un contratiempo'],
+        h:'Usa "disculpe" o "perdón" + la razón del retraso.' },
+    ]
+  },
+
+  /* ══════════════════════════════════════════════
+     6. VOCABULARIO EN CONTEXTO
+     Palabras que se confunden o son difíciles
+  ══════════════════════════════════════════════ */
+  {
+    name:'¿Cuál es la Diferencia? 🔍', icon:'🔍', color:'#fb923c',
+    clues:[
+      { pts:100,
+        q:'¿Cuándo usas <em>"por favor"</em> y cuándo usas <em>"de nada"</em>? Explica brevemente.',
+        a:['por favor para pedir algo; de nada para responder cuando te agradecen','por favor es para solicitar, de nada es respuesta al gracias'],
+        h:'Una es para pedir, la otra es para responder a las gracias.' },
+      { pts:200,
+        q:'¿Cuál es la diferencia entre <em>"saber"</em> y <em>"conocer"</em>? Da un ejemplo de cada uno.',
+        a:['saber es conocer un hecho o habilidad; conocer es estar familiarizado con una persona, lugar o cosa; ej: sé hablar español / conozco a María','saber = información o habilidades; conocer = personas o lugares'],
+        h:'"Sé cocinar" vs "Conozco un buen restaurante".' },
+      { pts:300,
+        q:'¿Qué significa la expresión <em>"tener ganas de"</em>? Úsala en una oración.',
+        a:['significa querer hacer algo o tener deseo de algo; ej: tengo ganas de salir esta noche','desear o querer hacer algo; ej: tengo ganas de comer pizza'],
+        h:'Es una forma de expresar deseo o antojo de hacer algo.' },
+      { pts:400,
+        q:'¿Cuál es la diferencia entre <em>"pedir"</em> y <em>"preguntar"</em>? Muchos estudiantes los confunden.',
+        a:['pedir es solicitar algo que quieres recibir; preguntar es hacer una pregunta para obtener información; ej: pedí un café / pregunté la dirección','pedir = solicitar algo; preguntar = hacer una pregunta'],
+        h:'"Pedí agua" vs "Pregunté la hora".',
+        dd:true },
+      { pts:500,
+        q:'Explica la diferencia entre <em>"hace"</em> en estas dos oraciones: <em>"Hace frío"</em> y <em>"Llegué hace una hora"</em>.',
+        a:['en hace frío indica condición climática o ambiental; en llegué hace una hora indica tiempo transcurrido desde una acción','hace frío = condición del tiempo atmosférico; hace una hora = cuánto tiempo pasó desde algo','hace clima vs hace tiempo transcurrido'],
+        h:'En uno habla del clima, en el otro habla de cuánto tiempo pasó.' },
+    ]
+  },
+];
+
+/* ═══ ESTADO ═══ */
+let score=0, okCnt=0, errCnt=0, usedMap={}, usedCnt=0;
+let active=null, wager=0, revealed=false;
+const TOTAL = CATS.reduce((s,c)=>s+c.clues.length,0);
+
+/* ═══ TABLERO ═══ */
+function buildBoard(){
+  const board=document.getElementById('board');
+  const n=CATS.length;
+  const grid=`display:grid;grid-template-columns:repeat(${n},1fr);gap:7px`;
+  board.style.cssText='display:flex;flex-direction:column;gap:7px';
+
+  // cabecera
+  const hrow=document.createElement('div');
+  hrow.style.cssText=grid;
+  CATS.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='cat-cell';
+    d.style.borderColor=c.color+'44';
+    d.innerHTML=`<div class="cat-icon">${c.icon}</div><div class="cat-name" style="color:${c.color}">${c.name}</div>`;
+    hrow.appendChild(d);
+  });
+  board.appendChild(hrow);
+
+  // filas
+  [100,200,300,400,500].forEach(pts=>{
+    const row=document.createElement('div');
+    row.style.cssText=grid;
+    CATS.forEach((cat,ci)=>{
+      const clue=cat.clues.find(c=>c.pts===pts);
+      if(!clue){row.appendChild(document.createElement('div'));return;}
+      const key=`${ci}_${pts}`;
+      const cell=document.createElement('div');
+      cell.className='clue-cell'+(usedMap[key]?' used':'');
+      cell.id='cell_'+key;
+      cell.innerHTML=`<div class="cell-val">${usedMap[key]?'✓':'$'+pts}</div>`;
+      if(!usedMap[key]) cell.addEventListener('click',()=>openClue(ci,pts,cat,clue,key));
+      row.appendChild(cell);
+    });
+    board.appendChild(row);
+  });
+}
+
+/* ═══ MODAL ═══ */
+function openClue(ci,pts,cat,clue,key){
+  active={ci,pts,cat,clue,key};
+  revealed=false; wager=pts;
+  const isDD=!!clue.dd;
+  let html=`<div class="modal-cat-tag" style="color:${cat.color}">${cat.icon} ${cat.name}</div>`;
+  if(isDD){
+    const maxW=Math.max(pts,score>0?score:pts);
+    html+=`<div class="dd-badge">🎰 ¡DOBLE DE APUESTA!</div>
+    <div id="wagerArea"><div class="wager-wrap">
+      <div class="wager-lbl">Puntuación actual: <strong>$${score}</strong>. ¿Cuánto apuestas? (máx $${maxW})</div>
+      <input class="wager-input" id="wagerInp" type="number" min="0" max="${maxW}" value="${pts}">
+      <br><button class="wager-go" onclick="submitWager()">Apostar →</button>
+    </div></div>
+    <div id="clueBody" style="display:none"></div>`;
+  } else {
+    html+=`<div class="modal-pts">$${pts}</div><div id="clueBody">${clueHTML(clue,pts)}</div>`;
+  }
+  document.getElementById('mc').innerHTML=html;
+  document.getElementById('modalBg').classList.add('show');
+  const inp=document.getElementById('ansInp');
+  if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter')showAnswer();});}
+}
+
+function clueHTML(clue,pts){
+  return `<div class="modal-q">${clue.q}</div>
+  <input class="ans-input" id="ansInp" type="text" placeholder="Escribe tu respuesta aquí…" autocomplete="off" spellcheck="false">
+  <div class="hint-row">
+    <button class="hint-btn" onclick="showHint()">💡 Pista</button>
+    <span class="hint-txt" id="hintTxt"></span>
+  </div>
+  <div class="reveal-box" id="revBox"></div>
+  <div class="judge-row" id="judgeRow">
+    <button class="j-btn ok" onclick="judge(true)">✓ Correcto<br><small>+$<span id="winAmt">${pts}</span></small></button>
+    <button class="j-btn bad" onclick="judge(false)">✗ Incorrecto<br><small>−$<span id="loseAmt">${Math.round(pts/2)}</span></small></button>
+    <button class="j-btn show-ans" onclick="showAnswer()">Ver respuesta</button>
+  </div>`;
+}
+
+function submitWager(){
+  const inp=document.getElementById('wagerInp');
+  const maxW=Math.max(active.pts,score>0?score:active.pts);
+  let w=Math.min(Math.max(parseInt(inp.value)||active.pts,0),maxW);
+  wager=w;
+  document.getElementById('wagerArea').style.display='none';
+  const cb=document.getElementById('clueBody');
+  cb.style.display='block';
+  cb.innerHTML=`<div class="modal-pts" style="font-size:1.8rem">🎰 Apuesta: $${w}</div>`+clueHTML(active.clue,w);
+  const wa=document.getElementById('winAmt');if(wa)wa.textContent=w;
+  const la=document.getElementById('loseAmt');if(la)la.textContent=w;
+  const inp2=document.getElementById('ansInp');
+  if(inp2){inp2.focus();inp2.addEventListener('keydown',e=>{if(e.key==='Enter')showAnswer();});}
+}
+
+function showHint(){
+  const h=document.getElementById('hintTxt');
+  if(h) h.textContent=active.clue.h||'No hay pista disponible.';
+}
+
+function norm(s){
+  return s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿¡?!.,;:""]/g,'').replace(/\s+/g,' ').trim();
+}
+
+function showAnswer(){
+  if(revealed)return;
+  revealed=true;
+  const inp=document.getElementById('ansInp');
+  const user=inp?norm(inp.value):'';
+  const canonical=active.clue.a[0];
+  const correct=active.clue.a.some(a=>{
+    const na=norm(a);
+    if(!user) return false;
+    if(user===na) return true;
+    // partial match: user typed at least the key word
+    const userWords=user.split(' ');
+    const ansWords=na.split(' ');
+    const keyWords=ansWords.filter(w=>w.length>3);
+    const hits=keyWords.filter(kw=>userWords.some(uw=>uw===kw||uw.startsWith(kw)||kw.startsWith(uw)));
+    return hits.length>=Math.max(1,Math.floor(keyWords.length*.5));
+  });
+  const rb=document.getElementById('revBox');
+  if(rb){
+    rb.classList.add('show');
+    if(!user){rb.className='reveal-box show neutral';rb.innerHTML=`📖 Respuesta: <strong>${canonical}</strong>`;}
+    else if(correct){rb.className='reveal-box show ok';rb.innerHTML=`✓ ¡Muy bien! <strong>${user}</strong>`;}
+    else{rb.className='reveal-box show bad';rb.innerHTML=`La respuesta era: <strong>${canonical}</strong>`;}
+  }
+  if(inp)inp.disabled=true;
+}
+
+function judge(correct){
+  const delta=correct?wager:-Math.round(wager/2);
+  score+=delta;
+  if(correct)okCnt++;else errCnt++;
+  markUsed();updateScore();closeModal();
+  if(usedCnt>=TOTAL)setTimeout(showFinal,380);
+}
+
+function markUsed(){
+  const key=active.key;
+  usedMap[key]=true;usedCnt++;
+  const cell=document.getElementById('cell_'+key);
+  if(cell){cell.className='clue-cell used';cell.innerHTML='<div class="cell-val">✓</div>';cell.onclick=null;}
+}
+
+function updateScore(){
+  const el=document.getElementById('scoreEl');
+  if(el){el.textContent='$'+score;el.className='sv'+(score<0?' neg':'');}
+  const ok=document.getElementById('okEl');if(ok)ok.textContent=okCnt;
+  const er=document.getElementById('errEl');if(er)er.textContent=errCnt;
+}
+
+function closeModal(){document.getElementById('modalBg').classList.remove('show');active=null;revealed=false;}
+function bgClick(e){if(e.target===document.getElementById('modalBg'))closeModal();}
+
+function showFinal(){
+  document.getElementById('boardWrap').style.display='none';
+  const fs=document.getElementById('final');fs.classList.add('show');
+  const pct=okCnt+errCnt>0?Math.round(okCnt/(okCnt+errCnt)*100):0;
+  const emo=score>=2000?'🏆':score>=1000?'🥈':score>=0?'🥉':'😅';
+  const msg=score>=2000?'¡Impresionante! Tienes un dominio sólido del español A2–B1. Carlos y Denisse están muy orgullosos de ti.':
+    score>=1000?'¡Muy bien! Tienes buena base. Repasa los verbos y las expresiones cotidianas para seguir mejorando.':
+    score>=0?'¡Buen intento! Sigue practicando — especialmente las diferencias de vocabulario y los usos de ser/estar.':
+    '¡No te rindas! El español necesita práctica constante. Juega de nuevo y verás la diferencia.';
+  document.getElementById('finalEmo').textContent=emo;
+  document.getElementById('finalScore').textContent='$'+score;
+  document.getElementById('finalMsg').textContent=msg;
+  document.getElementById('finalStats').innerHTML=`
+    <div class="fst"><div class="fl">Correctas</div><div class="fv g">${okCnt}</div></div>
+    <div class="fst"><div class="fl">Errores</div><div class="fv b">${errCnt}</div></div>
+    <div class="fst"><div class="fl">Precisión</div><div class="fv">${pct}%</div></div>
+    <div class="fst"><div class="fl">Final</div><div class="fv" style="color:${score>=0?'var(--gold)':'var(--bad)'}">$${score}</div></div>`;
+}
+
+function resetGame(){
+  score=0;okCnt=0;errCnt=0;usedMap={};usedCnt=0;active=null;
+  updateScore();
+  document.getElementById('board').innerHTML='';
+  document.getElementById('boardWrap').style.display='block';
+  document.getElementById('final').classList.remove('show');
+  buildBoard();
+}
+
+buildBoard();
+</script>
+</body>
+</html>
